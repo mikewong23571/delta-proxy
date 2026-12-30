@@ -1,0 +1,68 @@
+{
+ "cases": [
+  {
+   "raw": "{\"b\":1,\"a\":2}",
+   "canonical": "{\"a\":2,\"b\":1}"
+  },
+  {
+   "raw": "{\"a\":1,\"a\":2,\"b\":{\"z\":1,\"y\":2}}",
+   "canonical": "{\"a\":2,\"b\":{\"y\":2,\"z\":1}}"
+  },
+  {
+   "raw": "{ \"s\" : \"你好😀<>&/\\\"\\\\\\n\\t\\u0001\\u001f\\u0008\\u000c\\r\", \"empty\" : {}, \"arr\" : [] }",
+   "canonical": "{\"arr\":[],\"empty\":{},\"s\":\"你好😀<>&/\\\"\\\\\\n\\t\\u0001\\u001f\\b\\f\\r\"}"
+  },
+  {
+   "raw": "{\"i\":0,\"neg\":-0,\"big\":123456789012345678901234567890,\"f\":1.0,\"f2\":1e2,\"f3\":1e-5,\"f4\":-0.0,\"precise\":12345678901234567890.5}",
+   "canonical": "{\"big\":123456789012345678901234567890,\"f\":1.0,\"f2\":1e2,\"f3\":1e-5,\"f4\":-0.0,\"i\":0,\"neg\":-0,\"precise\":12345678901234567890.5}"
+  },
+  {
+   "raw": "{\"messages\": [ { \"role\" : \"user\" , \"content\" : \"hi\" , \"n\": 1e2 } ] , \"tools\": [ { \"type\":\"function\", \"function\": {\"name\":\"x\",\"parameters\":{}} } ] }",
+   "canonical": "{\"messages\":[{\"content\":\"hi\",\"n\":1e2,\"role\":\"user\"}],\"tools\":[{\"function\":{\"name\":\"x\",\"parameters\":{}},\"type\":\"function\"}]}",
+   "chain_from_full_messages": [
+    "1e16351c833de2eac60f0265cfad0d3ad730c60629a8f31da1745ae5705bdbb6"
+   ]
+  },
+  {
+   "raw": "{\"messages\":[{\"role\":\"system\",\"content\":\"a\"},{\"role\":\"user\",\"content\":\"你好\"},{\"role\":\"assistant\",\"content\":\"2\"}],\"tools\":null,\"x\":true}",
+   "canonical": "{\"messages\":[{\"content\":\"a\",\"role\":\"system\"},{\"content\":\"你好\",\"role\":\"user\"},{\"content\":\"2\",\"role\":\"assistant\"}],\"tools\":null,\"x\":true}",
+   "chain_from_full_messages": [
+    "6e28d66390ebf66d1f12500530a1b5e3f5928cb0a19238f4040d9e7209d8ba6b",
+    "e3655a1984240480f49e67c3019cab3e6ffaee6657f78e7314e7d4561fcb5eea",
+    "fc4a15d2b9f6737ab15ff4da33511db8a52430c1c7396461968b4b4319a2b195"
+   ]
+  },
+  {
+   "raw": "{\"messages\":[],\"tools\":[]}",
+   "canonical": "{\"messages\":[],\"tools\":[]}"
+  },
+  {
+   "raw": "{\"é\":1,\"z\":2,\"a\":3}",
+   "canonical": "{\"a\":3,\"z\":2,\"é\":1}"
+  },
+  {
+   "raw": "[{\"b\":2,\"a\":1},\"text\",null,true,false,-3]",
+   "canonical": "[{\"a\":1,\"b\":2},\"text\",null,true,false,-3]"
+  },
+  {
+   "raw": "\"plain\"",
+   "canonical": "\"plain\""
+  },
+  {
+   "raw": "null",
+   "canonical": "null"
+  },
+  {
+   "raw": "-0",
+   "canonical": "-0"
+  }
+ ],
+ "hash_case": {
+  "raw": "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"assistant\",\"n\":1e2}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"x\",\"parameters\":{\"type\":\"object\"}}}]}",
+  "chain": [
+   "aa5ecfa3b5fa42c7e42469aafaf9e9c76796aafdf4659233b4f5a5740a36ef01",
+   "56465c03a8fbb233bfb86f5170f18b978dc0b9ec60cd335296e57e8a353b07aa"
+  ],
+  "tools_hash": "79150e89fa220e4fcd0d5dc7d48250f1250137952c9a3632fe41448b16d6b769"
+ }
+}
