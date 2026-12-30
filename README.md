@@ -48,6 +48,8 @@ Run the server in front of an upstream service, then the client next to the appl
 ./bin/delta-client --listen 127.0.0.1:8081 --upstream 127.0.0.1:8443
 ```
 
+`delta-server` defaults to HTTPS with an in-memory self-signed `delta-server` certificate; `delta-client` accepts that certificate by default and rejects plain `http://` upstreams.
+
 Send normal requests to the client:
 
 ```sh
@@ -214,7 +216,7 @@ Proxy-generated errors use RFC 9457 Problem Details:
 | `409` | Delta cache miss; retry with full payload |
 | `413` | Delta request body, decompressed payload, reconstructed payload, message count, or JSON structure exceeds its limit |
 | `415` | Unsupported `Content-Encoding` on the delta endpoint |
-| `502` | Upstream request failed |
+| `502` | Upstream request failed, including TLS handshake or certificate verification failure to `delta-server`/upstream |
 
 ## Control endpoints
 
@@ -358,7 +360,9 @@ Importable packages:
 - `server` — `server.New(server.Config)` returns an `http.Handler`; `Config.Transport` accepts a custom `http.RoundTripper`
 - `client` — `client.New(client.Config)` returns an `http.Handler`; `Config.Transport` accepts a custom `http.RoundTripper`
 
-Both handlers expose `Stats()` snapshots and `CloseIdleConnections()`. The default transport inherits Go's `DefaultTransport` settings (including two idle connections per host); pass `Config.Transport` to tune pooling or timeouts, in which case `UpstreamResponseHeaderTimeout` is not applied automatically.
+Both handlers expose `Stats()` snapshots and `CloseIdleConnections()`. The default transport inherits Go's `DefaultTransport` settings with the proxy pool/session-cache tuning described above; pass `Config.Transport` to tune pooling, timeouts, or TLS, in which case `UpstreamResponseHeaderTimeout` is not applied automatically.
+
+The CLI enforces HTTPS for the `delta-client` → `delta-server` link and the `delta-server` self-signed fallback described above. When embedding the handlers directly, `server.New` returns an `http.Handler` (run it in an HTTP or HTTPS `http.Server` yourself), and `client.New` uses whatever `Config.Upstream` and `Config.Transport` you provide (including custom TLS configurations).
 
 ## Connection reuse and overhead
 
@@ -368,7 +372,7 @@ Connection reuse is enabled on every hop:
 - **`delta-client` → `delta-server` and `delta-server` → upstream**: both use one pooled `http.Transport` per process. The built-in transport keeps up to 100 idle connections total and **64 idle connections per upstream host** (Go's default of two per host is sized for many-host clients; a proxy talks to a single upstream and would otherwise handshake repeatedly under bursts). Idle connections live for 90 seconds and close when the process shuts down.
 - **TLS session reuse**: client TLS configs keep a 64-entry session cache so reconnect handshakes can resume sessions instead of doing full certificate exchanges.
 - **409 cache-miss retry**: the failed `409` response body (a small problem document) is drained before closing, so the immediate retry normally reuses the same pooled connection. The retry does recompute the delta payload and zstd frame, which is the expected cost of a rare miss.
-- **HTTP/2 multiplexing**: with TLS enabled, both proxies negotiate HTTP/2 via standard ALPN and reuse one connection for concurrent streams.
+- **HTTP/2 multiplexing**: the `delta-client` → `delta-server` hop and HTTPS upstreams negotiate HTTP/2 via standard ALPN and reuse one connection for concurrent streams. The local caller → `delta-client` listener is HTTP/1.1 keep-alive (HTTP/2 prior-knowledge is not enabled there).
 
 Tunables: pass `Config.Transport` in library usage (or put the process behind a service mesh/load balancer with its own connection pooling) to customize pool sizes, idle timeouts, or HTTP/2 behavior. `CloseIdleConnections()` is called during graceful shutdown.
 
